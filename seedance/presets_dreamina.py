@@ -47,7 +47,7 @@ def main():
 
 def mosaico():
     ids = sorted(f.stem for f in (DST / "camera").glob("*.mp4"))[:20]
-    shutil.copy("C:/Windows/Fonts/arialbd.ttf", DST / "_f.ttf")
+    shutil.copy(Path(__file__).resolve().parents[1] / "fontes/Montserrat-Black.ttf", DST / "_f.ttf")
     ins, fil = [], []
     for n, i in enumerate(ids):
         ins += ["-stream_loop", "1", "-i", f"camera/{i}.mp4"]

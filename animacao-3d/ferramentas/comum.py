@@ -45,7 +45,7 @@ def total_quadros(story):
 def npx():
     exe = shutil.which("npx") or shutil.which("npx.cmd")
     if not exe:
-        raise SystemExit("falta o Node.js (npx). Instale com:  winget install OpenJS.NodeJS.LTS   e depois, na pasta animacao-3d:  npm install")
+        raise SystemExit("falta o Node.js (npx). Instale com:  winget install OpenJS.NodeJS.LTS   (no Mac: brew install node)   e depois, na pasta animacao-3d:  npm install")
     if not (APP / "node_modules" / "remotion").exists():
         raise SystemExit("faltam os pacotes da animação 3D. Rode uma vez:  cd animacao-3d  e  npm install")
     return exe

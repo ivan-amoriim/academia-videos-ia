@@ -200,7 +200,7 @@ async def _enviar(pg, prompt, anexos, estado, aberta=False):
     caixa = pg.locator("#prompt-textarea, div.ProseMirror[contenteditable=true]").first
     await W(caixa.wait_for(state="visible", timeout=30000), 40)
     await _clicar(caixa, so_focar=True)
-    await W(pg.keyboard.press("Control+A")); await W(pg.keyboard.press("Delete"))   # rascunho que tenha sobrado
+    await W(pg.keyboard.press("ControlOrMeta+A")); await W(pg.keyboard.press("Delete"))   # rascunho que tenha sobrado
     if anexos:
         await W(pg.locator('input[type="file"][accept="image/*"][multiple]').first.set_input_files(
             [str(a) for a in anexos], timeout=60000), 70)

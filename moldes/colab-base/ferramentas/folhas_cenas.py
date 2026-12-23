@@ -10,8 +10,9 @@ cenas = [c for c in json.loads((BASE / "cenas.json").read_text(encoding="utf-8")
 W, H, LEG, COLS, POR = 300, 534, 70, 5, 10
 try:
     fonte = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 15); fb = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 20)
-except OSError:
-    fonte = fb = ImageFont.load_default()
+except OSError:  # Mac e Linux: a fonte que vem no repositório
+    F = str(BASE.parent.parent / "fontes/Montserrat-Black.ttf")
+    fonte = ImageFont.truetype(F, 13); fb = ImageFont.truetype(F, 18)
 (BASE / "revisao").mkdir(exist_ok=True)
 for n in range(0, len(cenas), POR):
     grupo = cenas[n:n + POR]

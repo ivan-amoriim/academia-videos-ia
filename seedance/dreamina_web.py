@@ -7,13 +7,16 @@
 Perfil próprio em %USERPROFILE%\\.dreamina-lote\\perfis\\<DREAMINA_PROFILE> (não mexe nos outros Chromes). Na 1ª vez o usuário faz o
 login no site com a sua conta; depois fica salvo.
 """
-import os, subprocess, sys, time
+import os, shutil, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # raiz do repositório
 from kit.config import env_para_ambiente  # noqa: E402
 env_para_ambiente("DREAMINA_")  # DREAMINA_PROFILE e DREAMINA_WEB_PORTA do .env
 
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+CHROMES = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",  # Mac
+           str(Path.home() / "Applications/Google Chrome.app/Contents/MacOS/Google Chrome")]
+CHROME = next((c for c in CHROMES if Path(c).exists()), None) or shutil.which("google-chrome") or CHROMES[0]
 PERFIL = Path.home() / ".dreamina-lote" / "perfis" / (os.environ.get("DREAMINA_WEB_PERFIL") or os.environ.get("DREAMINA_PROFILE") or "principal")
 PORTA = int(os.environ.get("DREAMINA_WEB_PORTA", "9333"))  # outra conta = outro perfil e outra porta
 CANVAS = os.environ.get("DREAMINA_CANVAS") or "https://dreamina.capcut.com/ai-tool/ai-canvas"  # ou passe a URL do seu canvas

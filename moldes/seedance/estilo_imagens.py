@@ -276,7 +276,7 @@ def salvar(nome, ims):
 def revisao():
     from PIL import Image, ImageDraw, ImageFont
     im_dir = SEED / OUT
-    f = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 26)
+    f = ImageFont.truetype(str(Path(__file__).resolve().parents[3] / "fontes/Montserrat-Black.ttf"), 26)
 
     def folha_img(cods, h, nome, por_linha):
         ims = [(c, Image.open(im_dir / f"{c}.jpg")) for c in cods if (im_dir / f"{c}.jpg").exists()]

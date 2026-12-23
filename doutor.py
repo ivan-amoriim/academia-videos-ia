@@ -19,6 +19,7 @@ for _s in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
+MAC = sys.platform == "darwin"
 OK, ERRO, AVISO = "✅", "❌", "⚠️ "
 problemas = []
 MEDIAPIPE_URL = ("https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/"
@@ -44,7 +45,18 @@ def chrome():
         c = Path(p) / "Google/Chrome/Application/chrome.exe"
         if c.exists():
             return c
-    return shutil.which("chrome")
+    for raiz in (Path("/"), Path.home()):  # Mac: Aplicativos do sistema ou do usuário
+        c = raiz / "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+        if c.exists():
+            return c
+    return shutil.which("chrome") or shutil.which("google-chrome")
+
+
+def filtros_ffmpeg():
+    """Filtros de texto que faltam no ffmpeg (a legenda e os rótulos dependem deles; versões reduzidas vêm sem)."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True, errors="replace")
+    tem = {l.split()[1] for l in r.stdout.splitlines() if len(l.split()) > 2}
+    return [f for f in ("ass", "subtitles", "drawtext") if f not in tem]
 
 
 def colab_exe():
@@ -73,7 +85,7 @@ def instalar():
         print("Instalando os pacotes da animação 3D (npm install em animacao-3d/)...")
         subprocess.run([npm, "install", "--no-fund", "--no-audit"], cwd=RAIZ / "animacao-3d", check=False)
     else:
-        print("Sem Node.js: a animação 3D fica de fora. Para ela: winget install OpenJS.NodeJS.LTS e rode --instalar de novo.")
+        print("Sem Node.js: a animação 3D fica de fora. Para ela: " + ("brew install node" if MAC else "winget install OpenJS.NodeJS.LTS") + " e rode --instalar de novo.")
     if not (RAIZ / ".env").exists():
         shutil.copy2(RAIZ / ".env.example", RAIZ / ".env")
         print("Criei o .env a partir do .env.example: preencha (a skill /configurar ajuda).")
@@ -83,18 +95,25 @@ def instalar():
 def conferir_programas():
     print("Programas")
     v = sys.version_info
-    linha(OK if v >= (3, 11) else ERRO, f"Python {v.major}.{v.minor}", "instale o Python 3.11+ em python.org (marque 'Add to PATH')")
-    for prog, dica in [("ffmpeg", "winget install Gyan.FFmpeg  (depois feche e abra o terminal)"),
+    linha(OK if v >= (3, 11) else ERRO, f"Python {v.major}.{v.minor}", "brew install python@3.12" if MAC else "instale o Python 3.11+ em python.org (marque 'Add to PATH')")
+    for prog, dica in [("ffmpeg", "brew install ffmpeg" if MAC else "winget install Gyan.FFmpeg  (depois feche e abra o terminal)"),
                        ("ffprobe", "vem junto com o ffmpeg"),
-                       ("git", "winget install Git.Git  (traz o Git Bash, usado pelos scripts .sh do Colab)"),
+                       ("git", "brew install git" if MAC else "winget install Git.Git  (traz o Git Bash, usado pelos scripts .sh do Colab)"),
                        ("bash", "vem com o Git for Windows")]:
         linha(OK if shutil.which(prog) else ERRO, prog, dica)
+    if shutil.which("ffmpeg"):
+        faltam = filtros_ffmpeg()
+        linha(ERRO if faltam else OK, "ffmpeg com legenda" + (": faltam " + ", ".join(faltam) if faltam else ""),
+              'brew install ffmpeg-full   e depois   export PATH="$(brew --prefix ffmpeg-full)/bin:$PATH"' if MAC
+              else "instale a versão completa do ffmpeg (Windows: winget install Gyan.FFmpeg)")
+    if MAC:
+        linha(OK if shutil.which("timeout") else AVISO, "timeout (só para o lote do Colab)", "brew install coreutils")
     linha(OK if (shutil.which("node") or shutil.which("node.exe")) else AVISO, "Node.js (só para a animação 3D)",
-          "winget install OpenJS.NodeJS.LTS  e depois python doutor.py --instalar")
+          ("brew install node" if MAC else "winget install OpenJS.NodeJS.LTS") + "  e depois python doutor.py --instalar")
     linha(OK if shutil.which("claude") else AVISO, "Claude Code",
           "instale pelo site claude.com/claude-code (ou a extensão do VS Code) e entre com a sua conta")
     c = chrome()
-    linha(OK if c else ERRO, "Google Chrome", "instale o Chrome: os logins do Gemini e do ChatGPT usam perfis próprios dele")
+    linha(OK if c else ERRO, "Google Chrome", ("brew install --cask google-chrome  (" if MAC else "instale o Chrome (") + "os logins do Gemini e do ChatGPT usam perfis próprios dele)")
     cx = colab_exe()
     linha(OK if cx else AVISO, "Colab CLI (colab.exe)", "python -m pip install google-colab-cli  (o Colab também pode ser rodado à mão no navegador)")
     if cx and not shutil.which("colab"):
@@ -120,7 +139,7 @@ def conferir_env():
     from kit.config import env
     print(".env (segredos — só digo se existe, nunca o valor)")
     if not (RAIZ / ".env").exists():
-        linha(ERRO, ".env não existe", "copy .env.example .env  (ou python doutor.py --instalar) e preencha com a skill /configurar")
+        linha(ERRO, ".env não existe", ("cp" if MAC else "copy") + " .env.example .env  (ou python doutor.py --instalar) e preencha com a skill /configurar")
         return
     for k, obrig, dica in [("ELEVENLABS_API_KEY", True, "elevenlabs.io > Developers > API Keys"),
                            ("MARCA", False, "marca padrão dos vídeos: rode a skill /nova-marca"),

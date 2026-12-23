@@ -62,6 +62,10 @@ def chrome_exe():
             p = Path(base) / "Google" / "Chrome" / "Application" / "chrome.exe"
             if p.exists():
                 return str(p)
+    for raiz in (Path("/"), Path.home()):                  # Mac: Aplicativos do sistema ou do usuário
+        p = raiz / "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+        if p.exists():
+            return str(p)
     for nome in ("chrome", "google-chrome", "chromium"):
         if shutil.which(nome):
             return shutil.which(nome)

@@ -11,7 +11,7 @@ SAIDA, REV = BASE / "saida", BASE / "revisao"
 AUDIO = BASE / "audio" / "narracao.mp3"
 if not AUDIO.exists():          # vídeo sem narração (ia2): revisa com a trilha
     AUDIO = BASE / "audio" / "trilha.mp3"
-FONTE = "C\\:/Windows/Fonts/arialbd.ttf"
+FONTE = (Path(__file__).resolve().parents[3] / "fontes/Montserrat-Black.ttf").as_posix().replace(":", "\\:")
 
 
 def ff(*args):
